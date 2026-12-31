@@ -45,9 +45,11 @@ class CrawlConfig:
 
 
 def get_default_date_range(days: int = 7) -> Tuple[str, str]:
-    end = datetime.now().strftime("%Y-%m-%d")
-    start = (datetime.now() - timedelta(days=days)).strftime("%Y-%m-%d")
-    return start, end
+    # 定时任务固定截止日期，让采集和校验在跨日时使用同一个区间。
+    end_date = os.getenv("CNINFO_END_DATE")
+    end = datetime.strptime(end_date, "%Y-%m-%d") if end_date else datetime.now()
+    start = end - timedelta(days=days)
+    return start.strftime("%Y-%m-%d"), end.strftime("%Y-%m-%d")
 
 
 def split_date_range_by_month(start_date: str, end_date: str) -> List[Tuple[str, str]]:
